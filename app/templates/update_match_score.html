@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <h1>Обновить счет матча</h1>
+        <h4>{{ match.home_team.name }} vs {{ match.away_team.name }}</h4>
+        <p class="text-muted">{{ match.date.strftime('%d.%m.%Y %H:%M') }} | {{ match.location }}</p>
+        
+        <form method="POST">
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-5">
+                            <h5>{{ match.home_team.name }}</h5>
+                            <input type="number" class="form-control form-control-lg text-center" 
+                                   id="home_sets_won" name="home_sets_won" 
+                                   value="{{ match.home_sets_won }}" min="0" max="5" required>
+                        </div>
+                        <div class="col-md-2 d-flex align-items-center justify-content-center">
+                            <h4>:</h4>
+                        </div>
+                        <div class="col-md-5">
+                            <h5>{{ match.away_team.name }}</h5>
+                            <input type="number" class="form-control form-control-lg text-center" 
+                                   id="away_sets_won" name="away_sets_won" 
+                                   value="{{ match.away_sets_won }}" min="0" max="5" required>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <label for="status" class="form-label">Статус матча</label>
+                <select class="form-control" id="status" name="status" required>
+                    <option value="scheduled" {% if match.status == 'scheduled' %}selected{% endif %}>Запланирован</option>
+                    <option value="in_progress" {% if match.status == 'in_progress' %}selected{% endif %}>В процессе</option>
+                    <option value="completed" {% if match.status == 'completed' %}selected{% endif %}>Завершен</option>
+                    <option value="cancelled" {% if match.status == 'cancelled' %}selected{% endif %}>Отменен</option>
+                </select>
+            </div>
+            
+            <button type="submit" class="btn btn-success">Обновить счет</button>
+            <a href="{{ url_for('main.match_detail', match_id=match.id) }}" class="btn btn-secondary">Отмена</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

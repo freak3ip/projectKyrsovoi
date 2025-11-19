@@ -1,0 +1,58 @@
+/* Стили для аналитики */
+.heat-map-container {
+    max-width: 300px;
+    margin: 0 auto;
+}
+
+.volleyball-court {
+    background: linear-gradient(145deg, #e8f5e8, #d4e8d4);
+    border-radius: 8px;
+    padding: 15px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.court-zone {
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.court-zone:hover {
+    transform: scale(1.1);
+    z-index: 10;
+}
+
+/* Анимации для графиков */
+.chart-container {
+    position: relative;
+    height: 300px;
+}
+
+/* Стили для карточек аналитики */
+.analytics-card {
+    border: none;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    transition: transform 0.2s ease;
+}
+
+.analytics-card:hover {
+    transform: translateY(-2px);
+}
+
+/* Прогресс-бары для эффективности */
+.efficiency-bar {
+    height: 20px;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+/* Адаптивность для мобильных */
+@media (max-width: 768px) {
+    .volleyball-court {
+        transform: scale(0.8);
+    }
+
+    .court-zone {
+        width: 40px;
+        height: 40px;
+    }
+}

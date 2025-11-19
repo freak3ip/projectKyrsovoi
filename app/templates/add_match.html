@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <h1>Добавить новый матч</h1>
+        
+        <form method="POST">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="home_team_id" class="form-label">Домашняя команда *</label>
+                    <select class="form-control" id="home_team_id" name="home_team_id" required>
+                        <option value="">Выберите команду</option>
+                        {% for team in teams %}
+                        <option value="{{ team.id }}">{{ team.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label for="away_team_id" class="form-label">Гостевая команда *</label>
+                    <select class="form-control" id="away_team_id" name="away_team_id" required>
+                        <option value="">Выберите команду</option>
+                        {% for team in teams %}
+                        <option value="{{ team.id }}">{{ team.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <label for="date" class="form-label">Дата и время матча *</label>
+                <input type="datetime-local" class="form-control" id="date" name="date" required>
+            </div>
+            
+            <div class="mb-3">
+                <label for="location" class="form-label">Место проведения *</label>
+                <input type="text" class="form-control" id="location" name="location" required>
+            </div>
+            
+            <div class="mb-3">
+                <label for="tournament_round" class="form-label">Тур / Стадия турнира</label>
+                <input type="text" class="form-control" id="tournament_round" name="tournament_round" 
+                       placeholder="Например: 1 тур, 1/4 финала, Полуфинал">
+            </div>
+            
+            <button type="submit" class="btn btn-success">Добавить матч</button>
+            <a href="{{ url_for('main.matches') }}" class="btn btn-secondary">Отмена</a>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const homeSelect = document.getElementById('home_team_id');
+    const awaySelect = document.getElementById('away_team_id');
+    
+    function validateTeams() {
+        if (homeSelect.value && awaySelect.value && homeSelect.value === awaySelect.value) {
+            alert('Команды не могут быть одинаковыми!');
+            awaySelect.value = '';
+        }
+    }
+    
+    homeSelect.addEventListener('change', validateTeams);
+    awaySelect.addEventListener('change', validateTeams);
+});
+</script>
+{% endblock %}

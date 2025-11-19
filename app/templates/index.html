@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-5">
+    <div class="col-md-8">
+        <h1>Добро пожаловать в Волейбольную Лигу! 🏐</h1>
+        <p class="lead">Профессиональная система управления волейбольными командами и матчами</p>
+
+        <!-- Статистика лиги -->
+        <div class="row mt-4">
+            <div class="col-md-3 mb-3">
+                <div class="card text-white bg-primary">
+                    <div class="card-body text-center">
+                        <h3>{{ teams_count }}</h3>
+                        <p>Команд в лиге</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card text-white bg-success">
+                    <div class="card-body text-center">
+                        <h3>{{ players_count }}</h3>
+                        <p>Игроков</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card text-white bg-warning">
+                    <div class="card-body text-center">
+                        <h3>{{ matches_count }}</h3>
+                        <p>Матчей</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card text-white bg-danger">
+                    <div class="card-body text-center">
+                        <h3>{{ completed_matches_count }}</h3>
+                        <p>Завершено матчей</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Ближайшие матчи -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5>🗓️ Ближайшие матчи</h5>
+            </div>
+            <div class="card-body">
+                {% if upcoming_matches %}
+                <div class="list-group">
+                    {% for match in upcoming_matches %}
+                    <div class="list-group-item">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">{{ match.home_team.name }} vs {{ match.away_team.name }}</h6>
+                            <small>{{ match.date.strftime('%d.%m %H:%M') }}</small>
+                        </div>
+                        <p class="mb-1">{{ match.location }}</p>
+                        <small class="text-muted">{{ match.tournament_round }}</small>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted">Ближайшие матчи не запланированы</p>
+                {% endif %}
+                <div class="mt-3">
+                    <a href="{{ url_for('main.matches') }}" class="btn btn-outline-primary btn-sm">Все матчи</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Лучшие игроки -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5>⭐ Лучшие игроки</h5>
+            </div>
+            <div class="card-body">
+                {% if top_players %}
+                <div class="list-group">
+                    {% for player in top_players %}
+                    <div class="list-group-item">
+                        <div class="d-flex w-100 justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-1">#{{ player.number }} {{ player.full_name }}</h6>
+                                <small class="text-muted">{{ player.team.name }} •
+                                    {% if player.position == 'outside_hitter' %}Доигровщик
+                                    {% elif player.position == 'opposite' %}Диагональный
+                                    {% elif player.position == 'middle_blocker' %}Центральный
+                                    {% elif player.position == 'setter' %}Связующий
+                                    {% elif player.position == 'libero' %}Либеро
+                                    {% else %}{{ player.position }}{% endif %}
+                                </small>
+                            </div>
+                            <span class="badge bg-success">{{ player.avg_efficiency }}%</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted">Статистика игроков пока не добавлена</p>
+                {% endif %}
+                <div class="mt-3">
+                    <a href="{{ url_for('main.standings') }}" class="btn btn-outline-primary btn-sm">Турнирная таблица</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Последние новости -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5>📰 Последние новости</h5>
+                {% if current_user.is_authenticated and current_user.is_admin() %}
+                <a href="{{ url_for('main.add_news') }}" class="btn btn-success btn-sm">+ Добавить новость</a>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                {% if recent_news %}
+                <div class="row">
+                    {% for news in recent_news %}
+                    <div class="col-md-6 mb-3">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h6 class="card-title">{{ news.title }}</h6>
+                                <p class="card-text">{{ news.content[:100] }}{% if news.content|length > 100 %}...{% endif %}</p>
+                                <small class="text-muted">{{ news.created_at.strftime('%d.%m.%Y') }}</small>
+                            </div>
+                            <div class="card-footer">
+                                <a href="{{ url_for('main.news_detail', news_id=news.id) }}" class="btn btn-primary btn-sm">Читать далее</a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted">Пока нет новостей</p>
+                {% if current_user.is_authenticated and current_user.is_admin() %}
+                <a href="{{ url_for('main.add_news') }}" class="btn btn-success">Добавить первую новость</a>
+                {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

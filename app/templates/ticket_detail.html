@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0">🎫 Электронный билет</h4>
+            </div>
+            <div class="card-body">
+                <!-- Информация о билете -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h5>Информация о билете</h5>
+                        <p><strong>Номер билета:</strong> {{ ticket.ticket_number }}</p>
+                        <p><strong>Статус:</strong> 
+                            <span class="badge bg-success">Активен</span>
+                        </p>
+                        <p><strong>Дата покупки:</strong> {{ ticket.created_at.strftime('%d.%m.%Y %H:%M') }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h5>Информация о матче</h5>
+                        <p><strong>Матч:</strong> {{ ticket.match.home_team.name }} vs {{ ticket.match.away_team.name }}</p>
+                        <p><strong>Дата:</strong> {{ ticket.match.date.strftime('%d.%m.%Y %H:%M') }}</p>
+                        <p><strong>Место:</strong> {{ ticket.match.location }}</p>
+                    </div>
+                </div>
+
+                <!-- Место и QR-код -->
+                <div class="row align-items-center">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h6>📍 Ваше место</h6>
+                            </div>
+                            <div class="card-body text-center">
+                                <div class="display-4 text-primary">
+                                    {{ ticket.sector }}-{{ ticket.row }}-{{ ticket.seat }}
+                                </div>
+                                <p class="mb-0">
+                                    Сектор <strong>{{ ticket.sector }}</strong>, 
+                                    Ряд <strong>{{ ticket.row }}</strong>, 
+                                    Место <strong>{{ ticket.seat }}</strong>
+                                </p>
+                                <p class="text-muted">Цена: {{ ticket.price }} руб.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h6>📱 QR-код для входа</h6>
+                            </div>
+                            <div class="card-body text-center">
+                                <img src="{{ qr_code }}" alt="QR Code" class="img-fluid" style="max-width: 200px;">
+                                <p class="text-muted mt-2">Покажите этот код на входе</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Инструкции -->
+                <div class="alert alert-info mt-4">
+                    <h6>💡 Инструкция по использованию билета:</h6>
+                    <ul class="mb-0">
+                        <li>Сохраните этот билет или сделайте скриншот</li>
+                        <li>Покажите QR-код на входе за 30 минут до матча</li>
+                        <li>Имейте при себе документ, удостоверяющий личность</li>
+                        <li>Билет действует только на указанное место</li>
+                    </ul>
+                </div>
+
+                <!-- Кнопки действий -->
+                <div class="d-flex gap-2 mt-4">
+                    <a href="{{ url_for('main.my_tickets') }}" class="btn btn-outline-primary">
+                        ← Мои билеты
+                    </a>
+                    <a href="{{ url_for('main.download_ticket', ticket_id=ticket.id) }}" class="btn btn-success">
+                        📄 Скачать PDF
+                    </a>
+                    {% if ticket.match.status == 'scheduled' %}
+                    <form method="POST" action="{{ url_for('main.cancel_ticket', ticket_id=ticket.id) }}" 
+                          class="d-inline" onsubmit="return confirm('Отменить билет?')">
+                        <button type="submit" class="btn btn-danger">❌ Отменить билет</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

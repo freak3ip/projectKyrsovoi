@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Структура базы данных</h1>
+    <a href="{{ url_for('main.admin_users') }}" class="btn btn-primary">← Назад к пользователям</a>
+</div>
+
+{% for table in tables %}
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="mb-0">Таблица: <code>{{ table.name }}</code></h5>
+    </div>
+    
+    <div class="card-body">
+        <!-- Колонки таблицы -->
+        <h6>Колонки:</h6>
+        <div class="table-responsive mb-4">
+            <table class="table table-sm table-striped">
+                <thead>
+                    <tr>
+                        <th>Имя колонки</th>
+                        <th>Тип данных</th>
+                        <th>Первичный ключ</th>
+                        <th>Внешний ключ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for column in table.columns %}
+                    <tr>
+                        <td><code>{{ column.name }}</code></td>
+                        <td><span class="badge bg-secondary">{{ column.type }}</span></td>
+                        <td>
+                            {% if column.primary_key %}
+                            <span class="badge bg-success">✓</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if column.foreign_key %}
+                            <span class="badge bg-warning">FK</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Связи таблицы -->
+        {% if table.relationships %}
+        <h6>Связи:</h6>
+        <div class="table-responsive">
+            <table class="table table-sm table-striped">
+                <thead>
+                    <tr>
+                        <th>Имя связи</th>
+                        <th>Целевая таблица</th>
+                        <th>Тип связи</th>
+                        <th>Множественная</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for rel in table.relationships %}
+                    <tr>
+                        <td><code>{{ rel.name }}</code></td>
+                        <td><code>{{ rel.target }}</code></td>
+                        <td>
+                            <span class="badge bg-info">{{ rel.direction }}</span>
+                        </td>
+                        <td>
+                            {% if rel.uselist %}
+                            <span class="badge bg-primary">Один ко многим</span>
+                            {% else %}
+                            <span class="badge bg-secondary">Один к одному</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endfor %}
+
+<!-- Диаграмма связей -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">Диаграмма связей между таблицами</h5>
+    </div>
+    <div class="card-body">
+        <div class="text-center">
+            <div class="row justify-content-center">
+                {% for table in tables %}
+                <div class="col-md-3 mb-3">
+                    <div class="card border-primary">
+                        <div class="card-header bg-primary text-white">
+                            <strong>{{ table.name }}</strong>
+                        </div>
+                        <div class="card-body">
+                            <small>
+                                {% for column in table.columns %}
+                                <div class="text-start">
+                                    {{ column.name }}
+                                    {% if column.primary_key %}
+                                    <span class="badge bg-success">PK</span>
+                                    {% endif %}
+                                    {% if column.foreign_key %}
+                                    <span class="badge bg-warning">FK</span>
+                                    {% endif %}
+                                </div>
+                                {% endfor %}
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div class="mt-4">
+                <h6>Легенда:</h6>
+                <span class="badge bg-success me-2">PK - Первичный ключ</span>
+                <span class="badge bg-warning me-2">FK - Внешний ключ</span>
+                <span class="badge bg-primary me-2">Один ко многим</span>
+                <span class="badge bg-secondary">Один к одному</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,257 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Информация о лимите билетов -->
+{% if current_user.is_authenticated %}
+<div class="alert {% if current_tickets_count >= 5 %}alert-danger{% else %}alert-info{% endif %} mb-4">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <strong>🎫 Лимит билетов:</strong> У вас {{ current_tickets_count }} из 5 активных билетов
+        </div>
+        {% if current_tickets_count >= 5 %}
+        <span class="badge bg-danger">Достигнут лимит</span>
+        {% else %}
+        <span class="badge bg-success">Можно купить {{ 5 - current_tickets_count }} билетов</span>
+        {% endif %}
+    </div>
+    {% if current_tickets_count >= 5 %}
+    <small class="d-block mt-1">❌ Чтобы купить новый билет, отмените один из существующих в разделе "Мои билеты"</small>
+    {% endif %}
+</div>
+{% endif %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4>🎫 Покупка билетов</h4>
+            </div>
+            <div class="card-body">
+                <h5>Матч: {{ match.home_team.name }} vs {{ match.away_team.name }}</h5>
+                <p><strong>Дата:</strong> {{ match.date.strftime('%d.%m.%Y %H:%M') }}</p>
+                <p><strong>Место:</strong> {{ match.location }}</p>
+                
+                <hr>
+                
+                <h6>Выберите место:</h6>
+                
+                <!-- Схема стадиона с подтверждением -->
+                <div class="stadium-map mb-4">
+                    <div class="text-center mb-3">
+                        <div class="bg-light py-2 rounded">
+                            <strong>Игровое поле</strong>
+                        </div>
+                    </div>
+
+                    <!-- Сектора -->
+                    <div class="row justify-content-center g-2">
+                        {% for sector in ['A', 'B', 'C', 'D'] %}
+                        <div class="col-xl-3 col-lg-4 col-md-6 col-12 mb-3">
+                            <div class="card h-100">
+                                <div class="card-header text-center py-1">
+                                    <strong class="d-block" style="font-size: 0.9rem;">Сектор {{ sector }}</strong>
+                                    <small class="text-muted" style="font-size: 0.75rem;">500 руб.</small>
+                                </div>
+                                <div class="card-body p-1">
+                                    <!-- Ряды -->
+                                    {% for row in range(1, 6) %}
+                                    <div class="row-seat mb-1">
+                                        <small class="text-muted me-1" style="font-size: 0.7rem;">Р.{{ row }}</small>
+                                        <div class="d-flex flex-wrap" style="gap: 2px;">
+                                            {% for seat_num in range(1, 7) %}
+                                            {% set is_taken = (sector, row, seat_num) in taken_seats %}
+                                            <div class="d-inline-block">
+                                                {% if is_taken %}
+                                                <button type="button" class="btn seat-btn btn-secondary" disabled title="Занято">
+                                                    {{ seat_num }}
+                                                </button>
+                                                {% else %}
+                                                <button type="button"
+                                                        class="btn seat-btn btn-outline-primary"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#confirmModal"
+                                                        data-sector="{{ sector }}"
+                                                        data-row="{{ row }}"
+                                                        data-seat="{{ seat_num }}"
+                                                        data-price="500"
+                                                        title="Сектор {{ sector }}, Ряд {{ row }}, Место {{ seat_num }}">
+                                                    {{ seat_num }}
+                                                </button>
+                                                {% endif %}
+                                            </div>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="alert alert-info">
+                    <h6>💡 Как купить билет?</h6>
+                    <ul class="mb-0">
+                        <li>Выберите свободное место (синяя кнопка)</li>
+                        <li>Нажмите на номер места</li>
+                        <li>Подтвердите покупку в появившемся окне</li>
+                        <li>Билет будет привязан к вашему аккаунту</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h6>Легенда</h6>
+            </div>
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-2">
+                    <div class="btn btn-sm btn-outline-primary me-2">12</div>
+                    <small>Свободное место</small>
+                </div>
+                <div class="d-flex align-items-center mb-2">
+                    <div class="btn btn-sm btn-secondary me-2">12</div>
+                    <small>Занятое место</small>
+                </div>
+
+                <hr>
+
+                <h6>Цены:</h6>
+                <ul class="list-unstyled">
+                    <li>• Сектор A, B, C, D: 500 руб.</li>
+                    <li>• Все места одинаковой цены</li>
+                </ul>
+
+                <hr>
+
+                <div class="text-center">
+                    <a href="{{ url_for('main.match_detail', match_id=match.id) }}" class="btn btn-outline-secondary">
+                        ← Назад к матчу
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Индикатор занятости -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body py-2">
+                <div class="d-flex justify-content-between align-items-center">
+                    <small class="text-muted">
+                        Занято: {{ taken_seats|length }} из 120 мест
+                    </small>
+                    <div class="progress" style="width: 200px; height: 10px;">
+                        <div class="progress-bar" style="width: {{ (taken_seats|length / 120 * 100)|round }}%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно подтверждения покупки с email -->
+<div class="modal fade" id="confirmModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Подтверждение покупки</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Информация о лимите билетов -->
+                <div class="alert alert-warning">
+                    <strong>📊 У вас {{ current_tickets_count }} из 5 билетов</strong>
+                    <br><small>Максимум можно купить 5 билетов</small>
+                </div>
+
+                <p>Вы уверены, что хотите купить билет?</p>
+                <div class="alert alert-info">
+                    <strong>Детали билета:</strong><br>
+                    • Матч: <span id="confirmMatch">{{ match.home_team.name }} vs {{ match.away_team.name }}</span><br>
+                    • Дата: <span id="confirmDate">{{ match.date.strftime('%d.%m.%Y %H:%M') }}</span><br>
+                    • Место: <span id="confirmSeat">Сектор <span id="confirmSector"></span>, Ряд <span id="confirmRow"></span>, Место <span id="confirmSeatNum"></span></span><br>
+                    • Цена: <span id="confirmPrice"></span> руб.
+                </div>
+
+                <!-- Опция отправки email -->
+                <div class="form-check mt-3">
+                    <input class="form-check-input" type="checkbox" id="sendEmailCheck" checked>
+                    <label class="form-check-label" for="sendEmailCheck">
+                        📧 Отправить электронный билет на почту: <strong>{{ current_user.email }}</strong>
+                    </label>
+                    <small class="form-text text-muted d-block">
+                        На эту почту будет отправлена копия билета с QR-кодом
+                    </small>
+                </div>
+
+                <form id="purchaseForm" method="POST" action="{{ url_for('main.buy_ticket', match_id=match.id) }}">
+                    <input type="hidden" name="sector" id="formSector" value="">
+                    <input type="hidden" name="row" id="formRow" value="">
+                    <input type="hidden" name="seat" id="formSeat" value="">
+                    <input type="hidden" name="price" id="formPrice" value="500">
+                    <input type="hidden" name="send_email" id="formSendEmail" value="true">
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-success" id="confirmPurchase">
+                    🎫 Купить билет
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const confirmModal = document.getElementById('confirmModal');
+    const sendEmailCheck = document.getElementById('sendEmailCheck');
+    const formSendEmail = document.getElementById('formSendEmail');
+
+    // Обработчик открытия модального окна
+    confirmModal.addEventListener('show.bs.modal', function(event) {
+        const button = event.relatedTarget;
+
+        // Получаем данные из кнопки
+        const sector = button.getAttribute('data-sector');
+        const row = button.getAttribute('data-row');
+        const seat = button.getAttribute('data-seat');
+        const price = button.getAttribute('data-price');
+
+        // Заполняем модальное окно
+        document.getElementById('confirmSector').textContent = sector;
+        document.getElementById('confirmRow').textContent = row;
+        document.getElementById('confirmSeatNum').textContent = seat;
+        document.getElementById('confirmPrice').textContent = price;
+
+        // Заполняем скрытые поля формы
+        document.getElementById('formSector').value = sector;
+        document.getElementById('formRow').value = row;
+        document.getElementById('formSeat').value = seat;
+        document.getElementById('formPrice').value = price;
+
+        // Сбрасываем чекбокс email
+        sendEmailCheck.checked = true;
+        formSendEmail.value = 'true';
+    });
+
+    // Обработчик изменения чекбокса email
+    sendEmailCheck.addEventListener('change', function() {
+        formSendEmail.value = this.checked ? 'true' : 'false';
+    });
+
+    // Обработчик подтверждения покупки
+    document.getElementById('confirmPurchase').addEventListener('click', function() {
+        document.getElementById('purchaseForm').submit();
+    });
+});
+</script>
+{% endblock %}
+{% endblock %}

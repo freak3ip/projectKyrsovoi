@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Статистика игрока: {{ player.full_name }}</h1>
+    <a href="{{ url_for('main.team_detail', team_id=player.team.id) }}" class="btn btn-primary">← Назад к команде</a>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5>Информация об игроке</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Команда:</strong> {{ player.team.name }}</p>
+                <p><strong>Позиция:</strong> {{ player.get_position_display() }}</p>
+                <p><strong>Номер:</strong> {{ player.number }}</p>
+                <p><strong>Рост:</strong> {% if player.height %}{{ player.height }} см{% else %}Не указан{% endif %}</p>
+                {% if player.birth_date %}
+                <p><strong>Дата рождения:</strong> {{ player.birth_date.strftime('%d.%m.%Y') }}</p>
+                {% endif %}
+                {% if player.is_captain %}
+                <p><span class="badge bg-warning">Капитан команды</span></p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5>Общая статистика</h5>
+            </div>
+            <div class="card-body">
+                <div class="player-stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value">{{ total_stats.matches }}</div>
+                        <div class="stat-label">Матчей</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">{{ total_stats.attacks }}</div>
+                        <div class="stat-label">Атак</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">{{ total_stats.attack_points }}</div>
+                        <div class="stat-label">Очковых атак</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">{{ total_stats.blocks }}</div>
+                        <div class="stat-label">Блоков</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">{{ total_stats.aces }}</div>
+                        <div class="stat-label">Эйсов</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">{{ total_stats.digs }}</div>
+                        <div class="stat-label">Защит</div>
+                    </div>
+                </div>
+
+                {% if total_stats.attacks > 0 %}
+                <div class="mt-4">
+                    <h6>Эффективность атаки: {{ total_stats.attack_success }}%</h6>
+                    <div class="progress" style="height: 20px;">
+                        <div class="progress-bar bg-success" style="width: {{ total_stats.attack_success }}%">
+                            {{ total_stats.attack_success }}%
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if stats %}
+<div class="card mt-4">
+    <div class="card-header">
+        <h5>Статистика по матчам</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Дата</th>
+                        <th>Матч</th>
+                        <th>Атаки</th>
+                        <th>Очковые</th>
+                        <th>Блоки</th>
+                        <th>Эйсы</th>
+                        <th>Защиты</th>
+                        <th>Ошибки</th>
+                        <th>Эффективность</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for stat in stats %}
+                    <tr>
+                        <td>{{ stat.match.date.strftime('%d.%m.%Y') }}</td>
+                        <td>{{ stat.match.home_team.name }} vs {{ stat.match.away_team.name }}</td>
+                        <td>{{ stat.attacks }}</td>
+                        <td>{{ stat.attack_points }}</td>
+                        <td>{{ stat.blocks }}</td>
+                        <td>{{ stat.aces }}</td>
+                        <td>{{ stat.digs }}</td>
+                        <td>{{ stat.errors }}</td>
+                        <td>
+                            <span class="badge bg-{% if stat.efficiency() > 60 %}success{% elif stat.efficiency() > 40 %}warning{% else %}danger{% endif %}">
+                                {{ stat.efficiency() }}%
+                            </span>
+                        </td>
+                        <td>
+                            {% if current_user.is_authenticated and current_user.role in ['manager', 'admin'] %}
+                            <form method="POST" action="{{ url_for('main.delete_player_stats', stat_id=stat.id) }}"
+                                  class="d-inline" onsubmit="return confirm('Удалить статистику?')">
+                                <button type="submit" class="btn btn-danger btn-sm">🗑️</button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="alert alert-info mt-4">
+    <h6>Статистика пока не добавлена</h6>
+    <p>Для этого игрока еще нет статистики по матчам.</p>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>🎫 Мои билеты</h1>
+    <a href="{{ url_for('main.matches') }}" class="btn btn-outline-primary">Посмотреть матчи</a>
+</div>
+
+{% if tickets %}
+<div class="row">
+    {% for ticket in tickets %}
+    <div class="col-md-6 mb-4">
+        <div class="card border-primary">
+            <div class="card-header d-flex justify-content-between align-items-center bg-primary text-white">
+                <h6 class="mb-0">✅ Активный билет</h6>
+                <span class="badge bg-light text-dark">{{ ticket.price }} руб.</span>
+            </div>
+            <div class="card-body">
+                <h6 class="card-title">{{ ticket.match.home_team.name }} vs {{ ticket.match.away_team.name }}</h6>
+                <p class="card-text mb-1">
+                    <strong>Дата:</strong> {{ ticket.match.date.strftime('%d.%m.%Y %H:%M') }}<br>
+                    <strong>Место:</strong> {{ ticket.match.location }}<br>
+                    <strong>Ваше место:</strong> Сектор {{ ticket.sector }}, Ряд {{ ticket.row }}, Место {{ ticket.seat }}<br>
+                    <strong>Куплен:</strong> {{ ticket.created_at.strftime('%d.%m.%Y') }}
+                </p>
+                
+                <!-- Статус матча -->
+                <div class="mt-2">
+                    <span class="badge bg-{% if ticket.match.status == 'completed' %}success{% elif ticket.match.status == 'in_progress' %}warning{% else %}secondary{% endif %}">
+                        {% if ticket.match.status == 'completed' %}
+                            Матч завершен
+                        {% elif ticket.match.status == 'in_progress' %}
+                            Матч в процессе
+                        {% else %}
+                            Матч запланирован
+                        {% endif %}
+                    </span>
+                </div>
+                
+                <!-- Кнопки действий -->
+                <div class="mt-3">
+                    <a href="{{ url_for('main.ticket_detail', ticket_id=ticket.id) }}" class="btn btn-info btn-sm">
+                        📱 Показать билет
+                    </a>
+                    <!-- остальные кнопки... -->
+                    {% if ticket.match.status == 'scheduled' %}
+                    <form method="POST" action="{{ url_for('main.cancel_ticket', ticket_id=ticket.id) }}" 
+                          class="d-inline" onsubmit="return confirm('Вы уверены, что хотите отменить билет? Деньги будут возвращены.')">
+                        <button type="submit" class="btn btn-danger btn-sm">❌ Отменить билет</button>
+                    </form>
+                    {% endif %}
+                    <a href="{{ url_for('main.match_detail', match_id=ticket.match.id) }}" class="btn btn-outline-primary btn-sm">
+                        📊 Информация о матче
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info">
+    <h4>🎫 У вас пока нет билетов</h4>
+    <p>Приобретите билеты на интересующие вас матчи!</p>
+    <div class="mt-3">
+        <a href="{{ url_for('main.matches') }}" class="btn btn-primary">Посмотреть матчи</a>
+        <a href="{{ url_for('main.index') }}" class="btn btn-outline-secondary">На главную</a>
+    </div>
+</div>
+{% endif %}
+
+<!-- Информация о правилах -->
+<div class="card mt-4">
+    <div class="card-header">
+        <h6>📋 Информация о билетах</h6>
+    </div>
+    <div class="card-body">
+        <ul class="mb-0">
+            <li>✅ Отображаются только активные билеты</li>
+            <li>❌ Отмененные билеты автоматически скрываются</li>
+            <li>🔄 Отменить можно только билеты на запланированные матчи</li>
+            <li>💰 При отмене билета деньги возвращаются</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}

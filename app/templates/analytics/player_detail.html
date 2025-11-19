@@ -1,0 +1,296 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('main.players_analytics') }}">Аналитика игроков</a></li>
+                    <li class="breadcrumb-item active">{{ player.full_name }}</li>
+                </ol>
+            </nav>
+
+            <!-- Заголовок -->
+            <div class="row mb-4">
+                <div class="col-md-8">
+                    <h1>{{ player.full_name }}</h1>
+                    <p class="lead">
+                        {{ player.team.name }} • {{ player.get_position_display() }} • №{{ player.number }}
+                        {% if player.is_captain %}
+                        <span class="badge bg-warning">Капитан</span>
+                        {% endif %}
+                    </p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <div class="btn-group">
+                        <a href="{{ url_for('main.player_stats', player_id=player.id) }}" 
+                           class="btn btn-outline-primary">📊 Статистика</a>
+                        <a href="{{ url_for('main.team_detail', team_id=player.team.id) }}" 
+                           class="btn btn-outline-secondary">👥 Команда</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Основные показатели -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h2 class="text-primary">{{ "%.1f"|format(efficiency.total_efficiency) }}%</h2>
+                            <p class="text-muted">Общая эффективность</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h2 class="text-success">{{ efficiency.attack_efficiency }}%</h2>
+                            <p class="text-muted">Эффективность атаки</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h2 class="text-info">{{ "%.1f"|format(efficiency.block_efficiency) }}</h2>
+                            <p class="text-muted">Блоки за матч</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h2 class="text-warning">{{ efficiency.matches }}</h2>
+                            <p class="text-muted">Матчей сыграно</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Графики и heat map -->
+            <div class="row">
+                <!-- График прогресса -->
+                <div class="col-md-8">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">📈 Динамика эффективности</h5>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="progressChart" width="400" height="200"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Heat Map -->
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">🎯 Heat Map действий</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="heat-map-container text-center">
+                                <!-- Упрощенная heat map -->
+                                <div class="volleyball-court mb-3">
+                                    <div class="court-row">
+                                        <div class="court-zone zone4 {% if heatmap_data.zones.zone4 > 5 %}active{% endif %}">4</div>
+                                        <div class="court-zone zone3 {% if heatmap_data.zones.zone3 > 5 %}active{% endif %}">3</div>
+                                        <div class="court-zone zone2 {% if heatmap_data.zones.zone2 > 5 %}active{% endif %}">2</div>
+                                    </div>
+                                    <div class="court-row">
+                                        <div class="court-zone zone5 {% if heatmap_data.zones.zone5 > 5 %}active{% endif %}">5</div>
+                                        <div class="court-zone zone6 {% if heatmap_data.zones.zone6 > 5 %}active{% endif %}">6</div>
+                                        <div class="court-zone zone1 {% if heatmap_data.zones.zone1 > 5 %}active{% endif %}">1</div>
+                                    </div>
+                                </div>
+                                <small class="text-muted">Интенсивность действий по зонам</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Детальная статистика -->
+            <div class="row mt-4">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">📋 Детальная статистика</h5>
+                        </div>
+                        <div class="card-body">
+                            <table class="table table-sm">
+                                <tr>
+                                    <td>Атаки за матч:</td>
+                                    <td><strong>{{ "%.1f"|format(efficiency.attacks / efficiency.matches) if efficiency.matches > 0 else 0 }}</strong></td>
+                                </tr>
+                                <tr>
+                                    <td>Успешные атаки:</td>
+                                    <td><strong>{{ "%.1f"|format(efficiency.attack_points / efficiency.matches) if efficiency.matches > 0 else 0 }}</strong></td>
+                                </tr>
+                                <tr>
+                                    <td>Эйсы за матч:</td>
+                                    <td><strong>{{ "%.1f"|format(efficiency.serve_efficiency) }}</strong></td>
+                                </tr>
+                                <tr>
+                                    <td>Защита за матч:</td>
+                                    <td><strong>{{ "%.1f"|format(efficiency.dig_efficiency) }}</strong></td>
+                                </tr>
+                                <tr>
+                                    <td>Ошибки за матч:</td>
+                                    <td><strong>{{ "%.1f"|format(efficiency.errors / efficiency.matches) if efficiency.matches > 0 else 0 }}</strong></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">🎯 Распределение действий</h5>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="actionsChart" width="400" height="200"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block styles %}
+<style>
+.volleyball-court {
+    display: inline-block;
+    border: 2px solid #333;
+    padding: 10px;
+    background: #e8f5e8;
+}
+.court-row {
+    display: flex;
+}
+.court-zone {
+    width: 50px;
+    height: 50px;
+    border: 1px solid #999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 2px;
+    background: #f8f9fa;
+    font-weight: bold;
+}
+.court-zone.active {
+    background: #ff6b6b;
+    color: white;
+}
+.zone1 { background: #ffebee !important; }
+.zone2 { background: #e8f5e8 !important; }
+.zone3 { background: #e3f2fd !important; }
+.zone4 { background: #fff3e0 !important; }
+.zone5 { background: #f3e5f5 !important; }
+.zone6 { background: #e0f2f1 !important; }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Проверяем что Chart.js загрузился
+console.log('Chart.js loaded:', typeof Chart);
+
+// График прогресса
+const progressCtx = document.getElementById('progressChart');
+if (progressCtx) {
+    console.log('Progress chart canvas found');
+    console.log('Progress data:', {{ progress_data | tojson }});
+
+    // Ограничиваем значения эффективности 100%
+    const efficiencies = {{ progress_data.efficiencies | tojson }}.map(eff => Math.min(eff, 100));
+
+    const progressChart = new Chart(progressCtx, {
+        type: 'line',
+        data: {
+            labels: {{ progress_data.labels | tojson }},
+            datasets: [{
+                label: 'Эффективность (%)',
+                data: efficiencies,
+                borderColor: '#007bff',
+                backgroundColor: 'rgba(0, 123, 255, 0.1)',
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                title: {
+                    display: true,
+                    text: 'Динамика эффективности по матчам'
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100,
+                    ticks: {
+                        callback: function(value) {
+                            return value + '%';
+                        }
+                    }
+                }
+            }
+        }
+    });
+} else {
+    console.error('Progress chart canvas not found');
+}
+
+// График распределения действий
+const actionsCtx = document.getElementById('actionsChart');
+if (actionsCtx) {
+    console.log('Actions chart canvas found');
+    console.log('Heatmap data:', {{ heatmap_data | tojson }});
+
+    const actionsChart = new Chart(actionsCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Атаки', 'Блоки', 'Подачи', 'Защита'],
+            datasets: [{
+                data: [
+                    {{ heatmap_data.actions.attacks }},
+                    {{ heatmap_data.actions.blocks }},
+                    {{ heatmap_data.actions.serves }},
+                    {{ heatmap_data.actions.digs }}
+                ],
+                backgroundColor: [
+                    '#ff6b6b',
+                    '#4ecdc4',
+                    '#45b7d1',
+                    '#96ceb4'
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return context.label + ': ' + context.raw;
+                        }
+                    }
+                }
+            }
+        }
+    });
+} else {
+    console.error('Actions chart canvas not found');
+}
+</script>
+{% endblock %}

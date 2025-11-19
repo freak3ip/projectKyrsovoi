@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% set now = datetime.now() %}  <!-- Добавляем эту строку в самом начале -->
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Матч: {{ match.home_team.name }} vs {{ match.away_team.name }}</h1>
+    <div>
+        <!-- ПРОВЕРКА ПРАВ ДОСТУПА -->
+        {% if current_user.is_authenticated and current_user.role in ['manager', 'admin'] %}
+        <a href="{{ url_for('main.add_player_stats', match_id=match.id) }}" class="btn btn-info">
+            📊 Добавить статистику игроков
+        </a>
+        <a href="{{ url_for('main.update_match_score', match_id=match.id) }}" class="btn btn-warning">Обновить счет</a>
+        {% endif %}
+
+        <!-- Кнопка покупки билетов - улучшенная версия -->
+        {% if match.status == 'scheduled' and match.date > now %}
+            {% if current_user.is_authenticated %}
+            <a href="{{ url_for('main.match_tickets', match_id=match.id) }}" class="btn btn-success">
+                🎫 Купить билет
+            </a>
+            {% else %}
+            <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#loginRequiredModal">
+                🎫 Купить билет
+            </button>
+            {% endif %}
+        {% else %}
+            <button class="btn btn-secondary" disabled>🎫 Билеты недоступны</button>
+            <small class="text-muted d-block mt-1">
+                {% if match.status == 'completed' %}
+                    Матч завершен
+                {% elif match.date < now %}
+                    Матч уже прошел
+                {% else %}
+                    Матч в процессе
+                {% endif %}
+            </small>
+        {% endif %}
+
+        <a href="{{ url_for('main.matches') }}" class="btn btn-primary">← Назад к матчам</a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5>Информация о матче</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Дата и время:</strong> {{ match.date.strftime('%d.%m.%Y %H:%M') }}</p>
+                        <p><strong>Место:</strong> {{ match.location }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Тур:</strong> {{ match.tournament_round or 'Не указан' }}</p>
+                        <p><strong>Статус:</strong>
+                            <span class="badge bg-{% if match.status == 'completed' %}success{% elif match.status == 'in_progress' %}warning{% else %}secondary{% endif %}">
+                                {% if match.status == 'completed' %}
+                                    Завершен
+                                {% elif match.status == 'in_progress' %}
+                                    В процессе
+                                {% else %}
+                                    Запланирован
+                                {% endif %}
+                            </span>
+                        </p>
+                    </div>
+                </div>
+
+                {% if match.status == 'completed' or match.status == 'in_progress' %}
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <h5>Результат матча:</h5>
+                        <div class="d-flex justify-content-center align-items-center">
+                            <div class="text-center mx-4">
+                                <h3>{{ match.home_team.name }}</h3>
+                                <div class="display-4 text-primary">{{ match.home_sets_won }}</div>
+                            </div>
+                            <div class="mx-3">
+                                <h4>VS</h4>
+                            </div>
+                            <div class="text-center mx-4">
+                                <h3>{{ match.away_team.name }}</h3>
+                                <div class="display-4 text-danger">{{ match.away_sets_won }}</div>
+                            </div>
+                        </div>
+                        <div class="text-center mt-2">
+                            <small class="text-muted">Счет по сетам</small>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Составы команд -->
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h6>Состав: {{ match.home_team.name }}</h6>
+            </div>
+            <div class="card-body">
+                {% set home_players = match.home_team.players %}
+                {% if home_players %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>№</th>
+                                <th>Игрок</th>
+                                <th>Позиция</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for player in home_players %}
+                            <tr>
+                                <td>{{ player.number }}</td>
+                                <td>{{ player.full_name }}</td>
+                                <td>{{ player.get_position_display() }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">Нет игроков в команде</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h6>Состав: {{ match.away_team.name }}</h6>
+            </div>
+            <div class="card-body">
+                {% set away_players = match.away_team.players %}
+                {% if away_players %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>№</th>
+                                <th>Игрок</th>
+                                <th>Позиция</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for player in away_players %}
+                            <tr>
+                                <td>{{ player.number }}</td>
+                                <td>{{ player.full_name }}</td>
+                                <td>{{ player.get_position_display() }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">Нет игроков в команде</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно для неавторизованных -->
+<div class="modal fade" id="loginRequiredModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Требуется авторизация</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Для покупки билетов необходимо войти в систему.</p>
+                <p>Если у вас еще нет аккаунта, вы можете зарегистрироваться.</p>
+            </div>
+            <div class="modal-footer">
+                <a href="{{ url_for('main.login') }}" class="btn btn-primary">Войти</a>
+                <a href="{{ url_for('main.register') }}" class="btn btn-success">Зарегистрироваться</a>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

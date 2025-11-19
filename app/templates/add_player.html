@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <h1>Добавить нового игрока</h1>
+        
+        <form method="POST">
+            <div class="mb-3">
+                <label for="full_name" class="form-label">Полное имя *</label>
+                <input type="text" class="form-control" id="full_name" name="full_name" required>
+            </div>
+            
+            <div class="mb-3">
+                <label for="team_id" class="form-label">Команда *</label>
+                <select class="form-control" id="team_id" name="team_id" required>
+                    <option value="">Выберите команду</option>
+                    {% for team in teams %}
+                    <option value="{{ team.id }}">{{ team.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="mb-3">
+                <label for="position" class="form-label">Позиция *</label>
+                <select class="form-control" id="position" name="position" required>
+                    <option value="">Выберите позицию</option>
+                    {% for eng_pos, rus_pos in positions %}
+                    <option value="{{ eng_pos }}">{{ rus_pos }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="mb-3">
+                <label for="number" class="form-label">Игровой номер *</label>
+                <input type="number" class="form-control" id="number" name="number" min="1" max="99" required>
+            </div>
+            
+            <div class="mb-3">
+                <label for="height" class="form-label">Рост (см)</label>
+                <input type="number" class="form-control" id="height" name="height" min="150" max="220">
+            </div>
+            
+            <div class="mb-3">
+                <label for="birth_date" class="form-label">Дата рождения</label>
+                <input type="date" class="form-control" id="birth_date" name="birth_date">
+            </div>
+            
+            <button type="submit" class="btn btn-success">Добавить игрока</button>
+            <a href="{{ url_for('main.teams') }}" class="btn btn-secondary">Отмена</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

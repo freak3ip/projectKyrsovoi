@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Новости волейбольной лиги</h1>
+    {% if current_user.is_authenticated and current_user.is_admin() %}
+    <a href="{{ url_for('main.add_news') }}" class="btn btn-success">+ Добавить новость</a>
+    {% endif %}
+</div>
+
+{% if news %}
+<div class="row">
+    {% for news_item in news %}
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">{{ news_item.title }}</h5>
+                <p class="card-text">{{ news_item.content[:150] }}{% if news_item.content|length > 150 %}...{% endif %}</p>
+                <div class="d-flex justify-content-between align-items-center">
+                    <small class="text-muted">{{ news_item.created_at.strftime('%d.%m.%Y в %H:%M') }}</small>
+                    <small class="text-muted">Автор: {{ news_item.author.username }}</small>
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="{{ url_for('main.news_detail', news_id=news_item.id) }}" class="btn btn-primary">Читать полностью</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info">
+    <h4>Пока нет новостей</h4>
+    <p>Следите за обновлениями!</p>
+    {% if current_user.is_authenticated and current_user.is_admin() %}
+    <a href="{{ url_for('main.add_news') }}" class="btn btn-success">Добавить первую новость</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

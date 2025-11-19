@@ -1,0 +1,551 @@
+/* Основные переменные */
+:root {
+    --primary-color: #dc3545;
+    --primary-dark: #c82333;
+    --secondary-color: #6c757d;
+    --success-color: #28a745;
+    --warning-color: #ffc107;
+    --danger-color: #dc3545;
+    --light-color: #f8f9fa;
+    --dark-color: #343a40;
+    --volleyball-orange: #ff6b35;
+    --volleyball-blue: #1e88e5;
+}
+
+/* Общие стили */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f5f5f5;
+    line-height: 1.6;
+}
+
+/* Навигация */
+.navbar-brand {
+    font-weight: bold;
+    font-size: 1.5rem;
+}
+
+.navbar-dark.bg-danger {
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+/* Карточки */
+.card {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    margin-bottom: 1.5rem;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+}
+
+.card-header {
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+    color: white;
+    border-radius: 12px 12px 0 0 !important;
+    border: none;
+    font-weight: 600;
+}
+
+/* Кнопки */
+.btn {
+    border-radius: 8px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    border: none;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--volleyball-blue), #1565c0);
+}
+
+.btn-success {
+    background: linear-gradient(135deg, var(--success-color), #1e7e34);
+}
+
+.btn-warning {
+    background: linear-gradient(135deg, var(--warning-color), #e0a800);
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, var(--danger-color), #c82333);
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+
+/* Таблицы */
+.table {
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.table thead th {
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+    color: white;
+    border: none;
+    font-weight: 600;
+    padding: 1rem;
+}
+
+.table tbody tr:hover {
+    background-color: rgba(220, 53, 69, 0.05);
+}
+
+/* Бейджи */
+.badge {
+    border-radius: 6px;
+    font-weight: 500;
+}
+
+/* Формы */
+.form-control {
+    border-radius: 8px;
+    border: 2px solid #e9ecef;
+    padding: 0.75rem 1rem;
+    transition: all 0.3s ease;
+}
+
+.form-control:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+}
+
+.form-label {
+    font-weight: 600;
+    color: var(--dark-color);
+    margin-bottom: 0.5rem;
+}
+
+/* Алерты */
+.alert {
+    border-radius: 10px;
+    border: none;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+/* Специфичные стили для волейбола */
+.match-score {
+    font-size: 3rem;
+    font-weight: bold;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+}
+
+.team-card {
+    background: linear-gradient(135deg, #ffffff, #f8f9fa);
+    border-left: 4px solid var(--primary-color);
+}
+
+.player-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin: 1rem 0;
+}
+
+.stat-card {
+    background: white;
+    padding: 1rem;
+    border-radius: 8px;
+    text-align: center;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: bold;
+    color: var(--primary-color);
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    color: var(--secondary-color);
+    text-transform: uppercase;
+}
+
+/* Анимации */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.fade-in {
+    animation: fadeIn 0.5s ease;
+}
+
+/* Адаптивность */
+@media (max-width: 768px) {
+    .container {
+        padding: 0 15px;
+    }
+
+    .match-score {
+        font-size: 2rem;
+    }
+
+    .player-stats-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Кастомные классы */
+.volleyball-bg {
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+}
+
+.text-volleyball {
+    color: var(--primary-color);
+}
+
+.border-volleyball {
+    border-color: var(--primary-color);
+}
+
+/* Загрузка */
+.loading {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid #f3f3f3;
+    border-top: 3px solid var(--primary-color);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+/* Стили для статистики игроков */
+.player-stats-section {
+    background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+    border-left: 4px solid var(--primary-color);
+}
+
+.player-stats-section h6 {
+    margin-bottom: 0.5rem;
+}
+
+.stat-input {
+    border-radius: 6px;
+    border: 2px solid #dee2e6;
+    padding: 0.5rem;
+    font-size: 0.875rem;
+}
+
+.stat-input:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.1);
+}
+
+/* Прогресс-бары для статистики */
+.progress {
+    border-radius: 10px;
+    background-color: #e9ecef;
+    overflow: hidden;
+}
+
+.progress-bar {
+    border-radius: 10px;
+    transition: width 0.6s ease;
+}
+
+/* Адаптивность для мобильных */
+@media (max-width: 768px) {
+    .player-stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .player-stats-section {
+        margin-bottom: 1rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .player-stats-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Анимации для статистики */
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.player-stats-section {
+    animation: slideIn 0.5s ease;
+}
+
+/* Цвета для эффективности */
+.efficiency-excellent { color: #28a745; }
+.efficiency-good { color: #ffc107; }
+.efficiency-poor { color: #dc3545; }
+
+
+/* Стили для компактного поиска */
+.navbar .input-group-sm {
+    margin-top: 2px;
+}
+
+.navbar .input-group-sm .form-control {
+    border-radius: 6px 0 0 6px;
+    border: 1px solid rgba(255,255,255,0.3);
+    background-color: rgba(255,255,255,0.1);
+    color: white;
+    font-size: 0.875rem;
+}
+
+.navbar .input-group-sm .form-control::placeholder {
+    color: rgba(255,255,255,0.7);
+}
+
+.navbar .input-group-sm .form-control:focus {
+    background-color: rgba(255,255,255,0.2);
+    color: white;
+    border-color: rgba(255,255,255,0.5);
+    box-shadow: 0 0 0 0.2rem rgba(255,255,255,0.1);
+}
+
+.navbar .input-group-sm .btn {
+    border-radius: 0 6px 6px 0;
+    border: 1px solid rgba(255,255,255,0.3);
+    background-color: rgba(255,255,255,0.1);
+    color: white;
+}
+
+.navbar .input-group-sm .btn:hover {
+    background-color: rgba(255,255,255,0.2);
+}
+
+/* Адаптивность для мобильных */
+@media (max-width: 991px) {
+    .navbar .input-group-sm {
+        width: 100% !important;
+        margin: 10px 0;
+    }
+
+    .navbar-nav {
+        width: 100%;
+    }
+}
+
+/* Альтернативный вариант с иконкой поиска */
+.search-btn-icon {
+    padding: 0.375rem 0.75rem;
+    border: 1px solid rgba(255,255,255,0.3);
+    background-color: rgba(255,255,255,0.1);
+    color: white;
+    border-radius: 0 6px 6px 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.search-btn-icon:hover {
+    background-color: rgba(255,255,255,0.2);
+    color: white;
+}
+
+/* Стили для кнопок удаления */
+.btn-danger {
+    background: linear-gradient(135deg, #dc3545, #c82333);
+}
+
+.btn-group .btn {
+    border-radius: 6px;
+}
+
+.btn-group .form {
+    margin: 0;
+}
+
+/* Подтверждение удаления */
+.confirm-delete {
+    background-color: #fff3cd;
+    border: 1px solid #ffeaa7;
+    border-radius: 8px;
+    padding: 15px;
+    margin: 10px 0;
+}
+
+/* Анимация при наведении на кнопку удаления */
+.btn-danger:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 8px rgba(220, 53, 69, 0.3);
+}
+
+/* Стили для футера */
+footer {
+    margin-top: auto;
+}
+
+footer a:hover {
+    color: var(--primary-color) !important;
+    text-decoration: underline !important;
+}
+
+footer .border-top {
+    border-color: #495057 !important;
+}
+
+/* Чтобы контент занимал всю высоту и футер был внизу */
+html, body {
+    height: 100%;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+}
+
+.container {
+    flex: 1 0 auto;
+}
+
+footer {
+    flex-shrink: 0;
+}
+
+/* Адаптивность футера */
+@media (max-width: 768px) {
+    footer .col-md-4 {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    footer h5, footer h6 {
+        border-bottom: 1px solid #495057;
+        padding-bottom: 0.5rem;
+    }
+}
+
+/* Стили для новостей */
+.news-content {
+    line-height: 1.6;
+    font-size: 1.1rem;
+}
+
+.news-content br {
+    margin-bottom: 1rem;
+}
+
+.card.h-100 {
+    transition: transform 0.2s ease;
+}
+
+.card.h-100:hover {
+    transform: translateY(-2px);
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Стили для компактной схемы стадиона */
+.stadium-map .seat-btn {
+    width: 28px !important;
+    height: 28px !important;
+    padding: 0 !important;
+    font-size: 0.7rem !important;
+    min-width: auto !important;
+    border-radius: 4px !important;
+}
+
+.stadium-map .card {
+    max-width: 100%;
+    overflow: hidden;
+}
+
+.stadium-map .card-body {
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.stadium-map .row-seat {
+    display: flex;
+    align-items: center;
+    padding: 2px 5px;
+}
+
+.stadium-map .row-seat .text-muted {
+    min-width: 30px;
+    text-align: right;
+}
+
+/* Адаптивность */
+@media (max-width: 1200px) {
+    .stadium-map .seat-btn {
+        width: 26px !important;
+        height: 26px !important;
+        font-size: 0.65rem !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .stadium-map .col-12 {
+        margin-bottom: 0.5rem;
+    }
+
+    .stadium-map .seat-btn {
+        width: 24px !important;
+        height: 24px !important;
+        font-size: 0.6rem !important;
+    }
+
+    .stadium-map .row-seat {
+        padding: 1px 3px;
+    }
+}
+
+@media (max-width: 576px) {
+    .stadium-map .seat-btn {
+        width: 22px !important;
+        height: 22px !important;
+        font-size: 0.55rem !important;
+    }
+
+    .stadium-map .card-header {
+        padding: 0.3rem !important;
+    }
+
+    .stadium-map .card-header strong {
+        font-size: 0.8rem !important;
+    }
+}
+
+/* Полоса прокрутки для карточек */
+.stadium-map .card-body::-webkit-scrollbar {
+    width: 4px;
+}
+
+.stadium-map .card-body::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 2px;
+}
+
+.stadium-map .card-body::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 2px;
+}
+
+.stadium-map .card-body::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+}

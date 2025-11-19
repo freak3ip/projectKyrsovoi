@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>📊 Аналитика игроков</h1>
+                <div class="btn-group">
+                    <a href="{{ url_for('main.teams_analytics') }}" class="btn btn-outline-primary">
+                        📈 Аналитика команд
+                    </a>
+                    <a href="{{ url_for('main.match_predictions') }}" class="btn btn-outline-success">
+                        🔮 Прогнозы матчей
+                    </a>
+                </div>
+            </div>
+
+            {% if not has_real_data %}
+            <div class="alert alert-info">
+                <strong>💡 Демо-режим:</strong> Показаны демонстрационные данные.
+                Для реальной аналитики добавьте статистику игроков.
+                <a href="{{ url_for('main.create_test_data') }}" class="btn btn-sm btn-primary ms-2">
+                    🎲 Создать тестовые данные
+                </a>
+            </div>
+            {% endif %}
+
+            <!-- Фильтры -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <label class="form-label">Позиция:</label>
+                            <select class="form-select" id="positionFilter">
+                                <option value="all">Все позиции</option>
+                                <option value="outside_hitter">Доигровщик</option>
+                                <option value="opposite">Диагональный</option>
+                                <option value="middle_blocker">Центральный</option>
+                                <option value="setter">Связующий</option>
+                                <option value="libero">Либеро</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Команда:</label>
+                            <select class="form-select" id="teamFilter">
+                                <option value="all">Все команды</option>
+                                {% for team in teams %}
+                                <option value="{{ team.id }}">{{ team.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Период:</label>
+                            <select class="form-select" id="periodFilter">
+                                <option value="30">30 дней</option>
+                                <option value="90">90 дней</option>
+                                <option value="365">Год</option>
+                                <option value="all">Все время</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">&nbsp;</label>
+                            <button class="btn btn-primary w-100" onclick="applyFilters()">
+                                Применить фильтры
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Таблица игроков -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Рейтинг эффективности игроков</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover" id="playersTable">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Игрок</th>
+                                    <th>Команда</th>
+                                    <th>Позиция</th>
+                                    <th>Общая эффективность</th>
+                                    <th>Эффективность атаки</th>
+                                    <th>Блоки/матч</th>
+                                    <th>Эйсы/матч</th>
+                                    <th>Защита/матч</th>
+                                    <th>Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for data in players_data %}
+                                {% set player = data.player %}
+                                {% set eff = data.efficiency %}
+                                <tr>
+                                    <td>{{ loop.index }}</td>
+                                    <td>
+                                        <strong>{{ player.full_name }}</strong>
+                                        {% if player.is_captain %}
+                                        <span class="badge bg-warning">C</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ player.team.name }}</td>
+                                    <td>{{ player.get_position_display() }}</td>
+                                    <td>
+                                        <div class="progress" style="height: 20px;">
+                                            <div class="progress-bar {% if eff.total_efficiency > 70 %}bg-success{% elif eff.total_efficiency > 50 %}bg-warning{% else %}bg-danger{% endif %}" 
+                                                 style="width: {{ eff.total_efficiency }}%">
+                                                {{ "%.1f"|format(eff.total_efficiency) }}%
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge {% if eff.attack_efficiency > 45 %}bg-success{% elif eff.attack_efficiency > 35 %}bg-warning{% else %}bg-danger{% endif %}">
+                                            {{ eff.attack_efficiency }}%
+                                        </span>
+                                    </td>
+                                    <td>{{ "%.1f"|format(eff.block_efficiency) }}</td>
+                                    <td>{{ "%.1f"|format(eff.serve_efficiency) }}</td>
+                                    <td>{{ "%.1f"|format(eff.dig_efficiency) }}</td>
+                                    <td>
+                                        <a href="{{ url_for('main.player_detailed_analytics', player_id=player.id) }}" 
+                                           class="btn btn-sm btn-outline-primary">
+                                            📈 Детали
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function applyFilters() {
+    const position = document.getElementById('positionFilter').value;
+    const team = document.getElementById('teamFilter').value;
+    const period = document.getElementById('periodFilter').value;
+    
+    // Здесь будет логика фильтрации через AJAX
+    alert('Фильтрация в разработке');
+}
+</script>
+{% endblock %}

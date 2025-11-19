@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Добавить статистику игроков</h1>
+    <a href="{{ url_for('main.match_detail', match_id=match.id) }}" class="btn btn-primary">← Назад к матчу</a>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">
+        <h5>Матч: {{ match.home_team.name }} vs {{ match.away_team.name }}</h5>
+    </div>
+    <div class="card-body">
+        <p><strong>Дата:</strong> {{ match.date.strftime('%d.%m.%Y %H:%M') }}</p>
+        <p><strong>Место:</strong> {{ match.location }}</p>
+        <p><strong>Статус:</strong> 
+            <span class="badge bg-{% if match.status == 'completed' %}success{% elif match.status == 'in_progress' %}warning{% else %}secondary{% endif %}">
+                {{ match.status }}
+            </span>
+        </p>
+    </div>
+</div>
+
+<form method="POST" id="stats-form">
+    <div class="row">
+        <!-- Домашняя команда -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h6>{{ match.home_team.name }}</h6>
+                </div>
+                <div class="card-body">
+                    {% for player in match.home_team.players %}
+                    <div class="player-stats-section mb-4 p-3 border rounded">
+                        <h6 class="text-primary">#{{ player.number }} {{ player.full_name }}</h6>
+                        <small class="text-muted">{{ player.get_position_display() }}</small>
+                        
+                        <div class="row mt-2">
+                            <div class="col-6 mb-2">
+                                <label class="form-label small">Атаки</label>
+                                <input type="number" class="form-control form-control-sm stat-input" 
+                                       name="player_{{ player.id }}_attacks" 
+                                       value="{{ existing_stats[player.id].attacks if player.id in existing_stats else 0 }}" 
+                                       min="0">
+                            </div>
+                            <div class="col-6 mb-2">
+                                <label class="form-label small">Очковые</label>
+                                <input type="number" class="form-control form-control-sm stat-input" 
+                                       name="player_{{ player.id }}_attack_points" 
+                                       value="{{ existing_stats[player.id].attack_points if player.id in existing_stats else 0 }}" 
+                                       min="0">
+                            </div>
+                            <div class="col-6 mb-2">
+                                <label class="form-label small">Блоки</label>
+                                <input type="number" class="form-control form-control-sm stat-input" 
+                                       name="player_{{ player.id }}_blocks" 
+                                       value="{{ existing_stats[player.id].blocks if player.id in existing_stats else 0 }}" 
+                                       min="0">
+                            </div>
+                            <div class="col-6 mb-2">
+                                <label class="form-label small">Эйсы</label>
+                                <input type="number" class="form-control form-control-sm stat-input" 
+                                       name="player_{{ player.id }}_aces" 
+                                       value="{{ existing_stats[player.id].aces if player.id in existing_stats else 0 }}" 
+                                       min="0">
+                            </div>
+                            <div class="col-6 mb-2">
+                                <label class="form-label small">Защиты</label>
+                                <input type="number" class="form-control form-control-sm stat-input" 
+                                       name="player_{{ player.id }}_digs" 
+                                       value="{{ existing_stats[player.id].digs if player.id in existing_stats else 0 }}" 
+                                       min="0">
+                            </div>
+                            <div class="col-6 mb-2">
+                                <label class="form-label small">Ошибки</label>
+                                <input type="number" class="form-control form-control-sm stat-input" 
+                                       name="player_{{ player.id }}_errors" 
+                                       value="{{ existing_stats[player.id].errors if player.id in existing_stats else 0 }}" 
+                                       min="0">
+                            </div>
+                        </div>
+                        
+                        <div class="mt-2">
+                            <small>Эффективность: 
+                                <span id="efficiency_{{ player.id }}" class="badge bg-secondary">0%</span>
+                            </small>
+                        </div>
+                    </div>
+                    {% else %}
+                    <p class="text-muted">Нет игроков в команде</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Гостевая команда -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <h6>{{ match.away_team.name }}</h6>
+                </div>
+                <div class="card-body">
+                    {% for player in match.away_team.players %}
+                    <div class="player-stats-section mb-4 p-3 border rounded">
+                        <h6 class="text-danger">#{{ player.number }} {{ player.full_name }}</h6>
+                        <small class="text-muted">{{ player.get_position_display() }}</small>
+                        
+                        <div class="row mt-2">
+                            <div class="col-6 mb-2">
+                                <label class="form-label small">Атаки</label>
+                                <input type="number" class="form-control form-control-sm stat-input" 
+                                       name="player_{{ player.id }}_attacks" 
+                                       value="{{ existing_stats[player.id].attacks if player.id in existing_stats else 0 }}" 
+                                       min="0">
+                            </div>
+                            <div class="col-6 mb-2">
+                                <label class="form-label small">Очковые</label>
+                                <input type="number" class="form-control form-control-sm stat-input" 
+                                       name="player_{{ player.id }}_attack_points" 
+                                       value="{{ existing_stats[player.id].attack_points if player.id in existing_stats else 0 }}" 
+                                       min="0">
+                            </div>
+                            <div class="col-6 mb-2">
+                                <label class="form-label small">Блоки</label>
+                                <input type="number" class="form-control form-control-sm stat-input" 
+                                       name="player_{{ player.id }}_blocks" 
+                                       value="{{ existing_stats[player.id].blocks if player.id in existing_stats else 0 }}" 
+                                       min="0">
+                            </div>
+                            <div class="col-6 mb-2">
+                                <label class="form-label small">Эйсы</label>
+                                <input type="number" class="form-control form-control-sm stat-input" 
+                                       name="player_{{ player.id }}_aces" 
+                                       value="{{ existing_stats[player.id].aces if player.id in existing_stats else 0 }}" 
+                                       min="0">
+                            </div>
+                            <div class="col-6 mb-2">
+                                <label class="form-label small">Защиты</label>
+                                <input type="number" class="form-control form-control-sm stat-input" 
+                                       name="player_{{ player.id }}_digs" 
+                                       value="{{ existing_stats[player.id].digs if player.id in existing_stats else 0 }}" 
+                                       min="0">
+                            </div>
+                            <div class="col-6 mb-2">
+                                <label class="form-label small">Ошибки</label>
+                                <input type="number" class="form-control form-control-sm stat-input" 
+                                       name="player_{{ player.id }}_errors" 
+                                       value="{{ existing_stats[player.id].errors if player.id in existing_stats else 0 }}" 
+                                       min="0">
+                            </div>
+                        </div>
+                        
+                        <div class="mt-2">
+                            <small>Эффективность: 
+                                <span id="efficiency_{{ player.id }}" class="badge bg-secondary">0%</span>
+                            </small>
+                        </div>
+                    </div>
+                    {% else %}
+                    <p class="text-muted">Нет игроков в команде</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4 text-center">
+        <button type="submit" class="btn btn-success btn-lg">Сохранить статистику</button>
+        <a href="{{ url_for('main.match_detail', match_id=match.id) }}" class="btn btn-secondary">Отмена</a>
+    </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Инициализация калькулятора эффективности при загрузке
+document.addEventListener('DOMContentLoaded', function() {
+    // Запускаем расчет эффективности для всех игроков
+    document.querySelectorAll('.stat-input').forEach(input => {
+        input.dispatchEvent(new Event('input'));
+    });
+});
+</script>
+{% endblock %}

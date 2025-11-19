@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Команда: {{ team.name }}</h1>
+    <!-- ПРОВЕРКА ПРАВ ДОСТУПА -->
+    {% if current_user.is_authenticated and current_user.role in ['manager', 'admin'] %}
+    <a href="{{ url_for('main.add_player') }}" class="btn btn-success">+ Добавить игрока</a>
+    {% endif %}
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5>Информация о команде</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Город:</strong> {{ team.city or 'Не указан' }}</p>
+                <p><strong>Тренер:</strong> {{ team.coach_name or 'Не указан' }}</p>
+                <p><strong>Год основания:</strong> {{ team.founded_year or 'Не указан' }}</p>
+                <p><strong>Дата регистрации:</strong> {{ team.date_created.strftime('%d.%m.%Y') }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5>Состав команды ({{ players|length }} игроков)</h5>
+    </div>
+    <div class="card-body">
+        {% if players %}
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <!-- В таблице игроков добавь новую колонку -->
+                <thead>
+                    <tr>
+                        <th>№</th>
+                        <th>Имя</th>
+                        <th>Позиция</th>
+                        <th>Рост</th>
+                        <th>Капитан</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for player in players %}
+                    <tr>
+                        <td>{{ player.number }}</td>
+                        <td>{{ player.full_name }}</td>
+                        <td>{{ player.get_position_display() }}</td>
+                        <td>{{ player.height }} см</td>
+                        <td>
+                            {% if player.is_captain %}
+                                <span class="badge bg-warning">Да</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Нет</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{{ url_for('main.player_stats', player_id=player.id) }}" class="btn btn-info">
+                                    Статистика
+                                </a>
+                                {% if current_user.is_authenticated and current_user.role in ['manager', 'admin'] %}
+                                <form method="POST" action="{{ url_for('main.delete_player', player_id=player.id) }}"
+                                      class="d-inline" onsubmit="return confirm('Удалить игрока {{ player.full_name }}?')">
+                                    <button type="submit" class="btn btn-danger">🗑️</button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted">В команде пока нет игроков.</p>
+        {% if current_user.is_authenticated and current_user.role in ['manager', 'admin'] %}
+        <p><a href="{{ url_for('main.add_player') }}">Добавьте первого игрока!</a></p>
+        {% endif %}
+        {% endif %}
+    </div>
+</div>
+
+<div class="mt-3">
+    <a href="{{ url_for('main.teams') }}" class="btn btn-primary">← Назад к списку команд</a>
+</div>
+{% endblock %}

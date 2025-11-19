@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Матчи волейбольной лиги</h1>
+    {% if current_user.is_authenticated and current_user.role in ['manager', 'admin'] %}
+    <a href="{{ url_for('main.add_match') }}" class="btn btn-success">+ Добавить матч</a>
+    {% endif %}
+</div>
+
+<div class="list-group">
+    {% for match in matches %}
+    <div class="list-group-item">
+        <div class="d-flex w-100 justify-content-between align-items-center">
+            <div class="flex-grow-1">
+                <h5 class="mb-1">
+                    {{ match.home_team.name }} vs {{ match.away_team.name }}
+                </h5>
+                <p class="mb-1">
+                    <strong>Дата:</strong> {{ match.date.strftime('%d.%m.%Y %H:%M') }} |
+                    <strong>Место:</strong> {{ match.location }} |
+                    <strong>Тур:</strong> {{ match.tournament_round }}
+                </p>
+                {% if match.status == 'completed' %}
+                <p class="mb-1">
+                    <strong>Результат:</strong>
+                    <span class="fs-5">{{ match.home_sets_won }}:{{ match.away_sets_won }}</span>
+                    в сетах
+                </p>
+                {% endif %}
+            </div>
+            <div class="text-end">
+                <span class="badge bg-{% if match.status == 'completed' %}success{% elif match.status == 'in_progress' %}warning{% else %}secondary{% endif %} mb-2">
+                    {% if match.status == 'completed' %}
+                        Завершен
+                    {% elif match.status == 'in_progress' %}
+                        В процессе
+                    {% else %}
+                        Запланирован
+                    {% endif %}
+                </span>
+                <br>
+                <div class="btn-group btn-group-sm">
+                    <a href="{{ url_for('main.match_detail', match_id=match.id) }}" class="btn btn-primary">Подробнее</a>
+                    {% if current_user.is_authenticated and current_user.role in ['manager', 'admin'] %}
+                    <form method="POST" action="{{ url_for('main.delete_match', match_id=match.id) }}"
+                          class="d-inline" onsubmit="return confirm('Удалить матч?')">
+                        <button type="submit" class="btn btn-danger">🗑️</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        Пока нет ни одного матча.
+        {% if current_user.is_authenticated and current_user.role in ['manager', 'admin'] %}
+        <a href="{{ url_for('main.add_match') }}">Добавьте первый матч!</a>
+        {% else %}
+        Обратитесь к администратору или менеджеру для добавления матчей.
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Пагинация -->
+{% if pagination.pages > 1 %}
+<nav aria-label="Page navigation">
+    <ul class="pagination justify-content-center">
+        {% if pagination.has_prev %}
+        <li class="page-item">
+            <a class="page-link" href="{{ url_for('main.matches', page=pagination.prev_num) }}">Назад</a>
+        </li>
+        {% endif %}
+
+        {% for page_num in pagination.iter_pages() %}
+            {% if page_num %}
+                <li class="page-item {% if page_num == pagination.page %}active{% endif %}">
+                    <a class="page-link" href="{{ url_for('main.matches', page=page_num) }}">{{ page_num }}</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled"><span class="page-link">...</span></li>
+            {% endif %}
+        {% endfor %}
+
+        {% if pagination.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="{{ url_for('main.matches', page=pagination.next_num) }}">Вперед</a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

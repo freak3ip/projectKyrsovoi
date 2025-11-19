@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>📈 Аналитика команд</h1>
+                <div class="btn-group">
+                    <a href="{{ url_for('main.players_analytics') }}" class="btn btn-outline-primary">
+                        📊 Игроки
+                    </a>
+                    <a href="{{ url_for('main.match_predictions') }}" class="btn btn-outline-success">
+                        🔮 Прогнозы
+                    </a>
+                </div>
+            </div>
+
+            <!-- Статистика команд -->
+            <div class="row">
+                {% for data in teams_data %}
+                {% set team = data.team %}
+                {% set form = data.form %}
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header">
+                            <h5 class="mb-0">{{ team.name }}</h5>
+                        </div>
+                        <div class="card-body">
+                            <!-- Основные показатели -->
+                            <div class="row text-center mb-3">
+                                <div class="col-4">
+                                    <div class="h4 text-primary">{{ form.win_rate * 100 }}%</div>
+                                    <small class="text-muted">Побед</small>
+                                </div>
+                                <div class="col-4">
+                                    <div class="h4 text-success">{{ form.wins }}</div>
+                                    <small class="text-muted">Победы</small>
+                                </div>
+                                <div class="col-4">
+                                    <div class="h4 text-danger">{{ form.losses }}</div>
+                                    <small class="text-muted">Поражения</small>
+                                </div>
+                            </div>
+
+                            <!-- Прогресс-бар побед -->
+                            <div class="mb-3">
+                                <small class="text-muted">Процент побед:</small>
+                                <div class="progress" style="height: 20px;">
+                                    <div class="progress-bar {% if form.win_rate > 0.6 %}bg-success{% elif form.win_rate > 0.4 %}bg-warning{% else %}bg-danger{% endif %}" 
+                                         style="width: {{ form.win_rate * 100 }}%">
+                                        {{ "%.1f"|format(form.win_rate * 100) }}%
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Дополнительная информация -->
+                            <div class="small text-muted">
+                                <div class="d-flex justify-content-between">
+                                    <span>Матчей сыграно:</span>
+                                    <span><strong>{{ form.matches_played }}</strong></span>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <span>Город:</span>
+                                    <span><strong>{{ team.city or 'Не указан' }}</strong></span>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <span>Тренер:</span>
+                                    <span><strong>{{ team.coach_name or 'Не указан' }}</strong></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <div class="row">
+                                <div class="col-6">
+                                    <a href="{{ url_for('main.team_detail', team_id=team.id) }}" 
+                                       class="btn btn-sm btn-outline-primary w-100">
+                                        👥 Состав
+                                    </a>
+                                </div>
+                                <div class="col-6">
+                                    <button class="btn btn-sm btn-outline-info w-100" 
+                                            onclick="compareTeam({{ team.id }})">
+                                        📊 Сравнить
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Сравнение команд -->
+            <div class="card mt-4 d-none" id="comparisonSection">
+                <div class="card-header">
+                    <h5 class="mb-0">🆚 Сравнение команд</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-5">
+                            <select class="form-select" id="team1Select">
+                                <option value="">Выберите первую команду</option>
+                                {% for data in teams_data %}
+                                <option value="{{ data.team.id }}">{{ data.team.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-2 text-center py-2">
+                            <strong>VS</strong>
+                        </div>
+                        <div class="col-md-5">
+                            <select class="form-select" id="team2Select">
+                                <option value="">Выберите вторую команду</option>
+                                {% for data in teams_data %}
+                                <option value="{{ data.team.id }}">{{ data.team.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="text-center mt-3">
+                        <button class="btn btn-primary" onclick="loadComparison()">
+                            📈 Сравнить
+                        </button>
+                    </div>
+                    <div id="comparisonResult" class="mt-4"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function compareTeam(teamId) {
+    document.getElementById('comparisonSection').classList.remove('d-none');
+    document.getElementById('team1Select').value = teamId;
+}
+
+function loadComparison() {
+    const team1Id = document.getElementById('team1Select').value;
+    const team2Id = document.getElementById('team2Select').value;
+    
+    if (!team1Id || !team2Id) {
+        alert('Выберите обе команды для сравнения');
+        return;
+    }
+    
+    if (team1Id === team2Id) {
+        alert('Выберите разные команды для сравнения');
+        return;
+    }
+    
+    // Загрузка данных сравнения через AJAX
+    fetch(`/api/team_comparison/${team1Id}/${team2Id}`)
+        .then(response => response.json())
+        .then(data => {
+            displayComparisonResult(data);
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            document.getElementById('comparisonResult').innerHTML = `
+                <div class="alert alert-danger">
+                    Ошибка загрузки данных сравнения
+                </div>
+            `;
+        });
+}
+
+function displayComparisonResult(data) {
+    const team1 = data.team1;
+    const team2 = data.team2;
+    
+    const html = `
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header text-center">
+                        <h5>${team1.name}</h5>
+                    </div>
+                    <div class="card-body text-center">
+                        <div class="h2 text-primary mb-2">${(team1.win_rate * 100).toFixed(1)}%</div>
+                        <div class="text-muted">Процент побед</div>
+                        <div class="mt-3">
+                            <small>Матчей: ${team1.matches}</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header text-center">
+                        <h5>${team2.name}</h5>
+                    </div>
+                    <div class="card-body text-center">
+                        <div class="h2 text-primary mb-2">${(team2.win_rate * 100).toFixed(1)}%</div>
+                        <div class="text-muted">Процент побед</div>
+                        <div class="mt-3">
+                            <small>Матчей: ${team2.matches}</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="mb-0">Сравнение процента побед</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="progress" style="height: 30px;">
+                            <div class="progress-bar bg-success" 
+                                 style="width: ${team1.win_rate * 100}%">
+                                ${team1.name}: ${(team1.win_rate * 100).toFixed(1)}%
+                            </div>
+                            <div class="progress-bar bg-warning" 
+                                 style="width: ${team2.win_rate * 100}%">
+                                ${team2.name}: ${(team2.win_rate * 100).toFixed(1)}%
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    document.getElementById('comparisonResult').innerHTML = html;
+}
+</script>
+{% endblock %}
